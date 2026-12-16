@@ -95,4 +95,19 @@
     }
     addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== sq) { e.preventDefault(); sq.focus(); } });
   }
+
+  // Visitor counter: each browser is counted once (on the live site only), then the total is shown
+  (function visitors() {
+    const base = document.body.dataset.vc;
+    if (!base || !window.fetch) return;
+    const live = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && location.protocol !== 'file:';
+    let seen = false; try { seen = !!localStorage.getItem('bth-visited'); } catch (e) {}
+    const url = base.replace(/\/([^/]+)\/([^/]+)$/, (m, ns, k) => '/' + (live && !seen ? 'hit' : 'get') + '/' + ns + '/' + k);
+    fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || typeof j.value !== 'number' || j.value < 1) return;
+      if (live && !seen) { try { localStorage.setItem('bth-visited', '1'); } catch (e) {} }
+      $$('.vstat, .vfoot').forEach(el => el.hidden = false);
+      $$('.vnum').forEach(el => { el.dataset.count = j.value; if (el.closest('.in') || el.closest('footer')) countUp(el); else el.textContent = '0'; });
+    }).catch(() => {});
+  })();
 })();
