@@ -107,7 +107,77 @@
       if (!j || typeof j.value !== 'number' || j.value < 1) return;
       if (live && !seen) { try { localStorage.setItem('bth-visited', '1'); } catch (e) {} }
       $$('.vstat, .vfoot').forEach(el => el.hidden = false);
+      $$('.vword').forEach(w => w.textContent = j.value === 1 ? 'visitor' : 'visitors');
       $$('.vnum').forEach(el => { el.dataset.count = j.value; if (el.closest('.in') || el.closest('footer')) countUp(el); else el.textContent = '0'; });
     }).catch(() => {});
   })();
+
+  // ---------- Motion layer ----------
+  if (!reduce) {
+    // Headings: split into words that rise one after the other
+    $$('h1, section h2').forEach(h => {
+      if (h.closest('.mock, .flow-stage, footer')) return;
+      let i = 0;
+      const walk = n => [...n.childNodes].forEach(c => {
+        if (c.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach(w => {
+            if (!w) return;
+            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+            const o = document.createElement('span'); o.className = 'wd';
+            const s = document.createElement('i'); s.textContent = w; s.style.setProperty('--i', i++);
+            o.appendChild(s); frag.appendChild(o);
+          });
+          c.replaceWith(frag);
+        } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+      });
+      walk(h);
+      if (!h.closest('.rv')) requestAnimationFrame(() => h.classList.add('wd-go'));
+    });
+
+    // Cards in a row arrive one after the other (not in the filtered tool library)
+    $$('.grid, .mini-grid, .help, .modes').forEach(g => {
+      if (g.closest('.panel-group')) return;
+      [...g.children].filter(c => c.classList.contains('rv')).forEach((c, i) => {
+        c.classList.add('stg'); c.style.setProperty('--i', i % 6);
+        c.addEventListener('transitionend', e => { if (e.propertyName === 'opacity') c.classList.remove('stg'); });
+      });
+    });
+
+    // Soft light that follows the pointer on cards
+    document.addEventListener('pointermove', e => {
+      const c = e.target.closest && e.target.closest('.card');
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+
+    // Hero window tilts toward the pointer
+    const hero = $('.hero'), mock = $('#mock');
+    if (hero && mock && matchMedia('(hover: hover)').matches) {
+      hero.addEventListener('pointermove', e => {
+        const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        mock.classList.add('tilt');
+        mock.style.transform = `perspective(1200px) rotateY(${(-6 + x * 10).toFixed(2)}deg) rotateX(${(3 - y * 8).toFixed(2)}deg) translateY(${(y * -6).toFixed(1)}px)`;
+      });
+      hero.addEventListener('pointerleave', () => { mock.classList.remove('tilt'); mock.style.transform = ''; });
+    }
+  }
+
+  // Reading progress line, header that hides on scroll down, back-to-top button
+  const bar = document.createElement('div'); bar.className = 'sprog'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+  const toTop = document.createElement('button'); toTop.className = 'totop'; toTop.type = 'button'; toTop.setAttribute('aria-label', 'Back to top'); toTop.textContent = '↑';
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })); document.body.appendChild(toTop);
+  let lastY = scrollY, ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.setProperty('--p', h > 0 ? Math.min(y / h, 1) : 0);
+      if (!reduce && y > 400 && y > lastY + 4) hdr.classList.add('away');
+      if (y < lastY - 4 || y < 400) hdr.classList.remove('away');
+      toTop.classList.toggle('show', y > 700);
+      lastY = y; ticking = false;
+    });
+  }, { passive: true });
 })();
