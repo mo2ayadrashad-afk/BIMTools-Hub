@@ -301,7 +301,7 @@ footer{background:var(--panel);color:var(--ink);border-top:1px solid var(--line)
 
 
 /* ---------- About me ---------- */
-.aphoto{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block;border:6px solid var(--surface);box-shadow:0 24px 50px -24px rgba(var(--shadow),.45)}
+.aphoto{width:100%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block;border:6px solid var(--surface);box-shadow:0 24px 50px -24px rgba(var(--shadow),.45)}
 .aphoto.mono{display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--deep));color:var(--surface);font-weight:700;font-size:clamp(48px,8vw,96px);letter-spacing:.02em}
 .aphoto.sm{width:88px;height:88px;flex:0 0 88px;border-width:4px}
 .aphoto.sm.mono{font-size:30px}
