@@ -184,109 +184,11 @@
     addEventListener('keydown', () => { running = false; pos = target = scrollY; });
   }
 
-  // ---------- Santal motion ----------
-  (() => {
-    const load = document.getElementById('sxLoad');
-    const ready = () => document.body.classList.add('sx-ready');
-    if (load) {
-      let seen = false; try { seen = sessionStorage.getItem('sxSeen') === '1'; } catch (e) {}
-      if (reduce || seen) { load.remove(); ready(); }
-      else {
-        document.body.classList.add('sx-lock');
-        const n = document.getElementById('sxLoadN'), t0 = performance.now(), dur = 1700;
-        const tick = now => {
-          const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-          n.textContent = Math.round(e * 100) + '%';
-          if (k > .35) load.classList.add('spread');
-          if (k < 1) requestAnimationFrame(tick);
-          else setTimeout(() => {
-            load.classList.add('done'); document.body.classList.remove('sx-lock'); ready();
-            try { sessionStorage.setItem('sxSeen', '1'); } catch (e) {}
-            setTimeout(() => load.remove(), 1100);
-          }, 350);
-        };
-        requestAnimationFrame(tick);
-      }
-    } else ready();
-
-    const secs = [...document.querySelectorAll('[data-sx]')];
-    if (!secs.length) return;
-
-    // build the 3D words scene
-    const stage = document.querySelector('.sx-stage'), world = stage && stage.querySelector('.sx-world');
-    let items = [];
-    if (world) {
-      const words = JSON.parse(stage.dataset.words || '[]').concat(['See', 'Hear', 'Touch', 'Feel', 'Measure', 'Check', 'Model', 'Deliver']);
-      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const frag = document.createDocumentFragment();
-      words.forEach((w, i) => {
-        const el = document.createElement('span'); el.className = 'sx-w'; el.textContent = w;
-        const big = i % 5 === 0, z = -2600 + rnd() * 3400;
-        const st = { '--x': (rnd() * 2 - 1) * 900 + 'px', '--y': (rnd() * 2 - 1) * 520 + 'px', '--z': z + 'px',
-          '--rx': (rnd() * 70 - 35) + 'deg', '--ry': (rnd() * 90 - 45) + 'deg', '--rz': (rnd() * 40 - 20) + 'deg',
-          '--fs': (big ? 64 : 30 + rnd() * 22) + 'px', '--a': (big ? .9 : .28 + rnd() * .35).toFixed(2) };
-        Object.entries(st).forEach(([k, v]) => el.style.setProperty(k, v));
-        if (i % 11 === 3) el.classList.add('red');
-        frag.appendChild(el); items.push({ el, z });
-      });
-      for (let i = 0; i < 14; i++) {
-        const bx = document.createElement('div'); bx.className = 'sx-box';
-        const st = { '--x': (rnd() * 2 - 1) * 1000 + 'px', '--y': (rnd() * 2 - 1) * 600 + 'px', '--z': (-2600 + rnd() * 3200) + 'px',
-          '--rx': (rnd() * 60 - 30) + 'deg', '--ry': (rnd() * 80 - 40) + 'deg', '--s': (220 + rnd() * 320) + 'px' };
-        Object.entries(st).forEach(([k, v]) => bx.style.setProperty(k, v));
-        bx.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>';
-        frag.appendChild(bx);
-      }
-      world.appendChild(frag);
-    }
-
-    // verbs: wrap the pin in a tall track so it can stick
-    const verbs = document.querySelector('.sx-verbs');
-    if (verbs) {
-      const pin = verbs.querySelector('.sx-pin'), track = document.createElement('div'), wrap = document.createElement('div');
-      track.className = 'sx-track'; wrap.className = 'sx-vwrap';
-      pin.parentNode.insertBefore(track, pin); wrap.appendChild(pin); track.appendChild(wrap);
-    }
-    const vItems = verbs ? [...verbs.querySelectorAll('.sx-vlist li')] : [];
-    const clamp = v => Math.max(0, Math.min(1, v));
-
-    let queued = false;
-    const update = () => {
-      queued = false;
-      const vh = innerHeight;
-      secs.forEach(s => {
-        const r = s.getBoundingClientRect(), kind = s.dataset.sx;
-        if (r.bottom < -vh || r.top > vh * 2) return;
-        if (kind === 'hero') s.style.setProperty('--p', clamp(-r.top / r.height).toFixed(3));
-        else if (kind === 'say') {
-          const p = clamp((vh - r.top) / (vh * 1.05));
-          s.querySelectorAll('.sx-big b').forEach((b, i) => b.style.setProperty('--l', clamp(p * 2.4 - i * .45).toFixed(3)));
-        } else if (kind === 'cubes') {
-          const p = reduce ? .45 : clamp(-r.top / (r.height - vh));
-          s.style.setProperty('--p', p.toFixed(3));
-          if (world) {
-            const cz = -1200 + p * 4200;
-            world.style.opacity = reduce ? 1 : clamp((p - .06) * 7).toFixed(3);
-            world.style.transform = 'translateZ(' + cz + 'px) rotateX(' + (p * 32 - 8) + 'deg) rotateY(' + (p * -46 + 10) + 'deg) rotateZ(' + (p * 70) + 'deg)';
-            items.forEach(it => it.el.classList.toggle('hot', Math.abs(it.z + cz) < 380));
-          }
-        } else if (kind === 'verbs') {
-          const tr = s.querySelector('.sx-track'), tr2 = tr ? tr.getBoundingClientRect() : r;
-          const p = clamp(-tr2.top / (tr2.height - vh));
-          const on = reduce ? vItems.length : Math.min(vItems.length, Math.floor(p * vItems.length) + 1);
-          vItems.forEach((li, i) => li.classList.toggle('on', i === on - 1 || (reduce && true)));
-        }
-      });
-    };
-    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); update();
-  })();
-
   // ---------- Motion layer ----------
   if (!reduce) {
     // Headings: split into words that rise one after the other
     $$('h1, section h2').forEach(h => {
-      if (h.closest('.mock, .flow-stage, footer, .sx')) return;
+      if (h.closest('.mock, .flow-stage, footer')) return;
       let i = 0;
       const walk = n => [...n.childNodes].forEach(c => {
         if (c.nodeType === 3) {
