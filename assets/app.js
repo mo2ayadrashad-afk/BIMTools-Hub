@@ -160,30 +160,6 @@
   const secIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); secIO.unobserve(e.target); } }), { threshold: .08 });
   document.querySelectorAll('main > section').forEach(s => secIO.observe(s));
 
-  // Smooth wheel scrolling (desktop mouse only): eases the page toward the wheel target, like an architectural site.
-  // Off for touch, trackpad-style tiny deltas, keyboard, reduced motion, and while a scrollable inner box or open menu has the wheel.
-  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let target = scrollY, pos = scrollY, running = false;
-    const maxY = () => document.documentElement.scrollHeight - innerHeight;
-    const innerScroll = el => { for (; el && el !== document.body; el = el.parentElement) { const s = getComputedStyle(el); if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight) return true; } return false; };
-    const step = () => {
-      pos += (target - pos) * 0.12;
-      if (Math.abs(target - pos) < 0.5) { pos = target; running = false; }
-      window.scrollTo({ top: pos, behavior: 'instant' });
-      if (running) requestAnimationFrame(step);
-    };
-    addEventListener('wheel', e => {
-      if (e.ctrlKey || e.deltaMode !== 0 || Math.abs(e.deltaY) < 40 || document.body.classList.contains('menu-open') || innerScroll(e.target)) return;
-      e.preventDefault();
-      if (!running) { pos = scrollY; target = scrollY; }
-      target = Math.max(0, Math.min(maxY(), target + e.deltaY));
-      if (!running) { running = true; requestAnimationFrame(step); }
-    }, { passive: false });
-    // any other scroll (keys, scrollbar, links) resets the target so the two never fight
-    addEventListener('scroll', () => { if (!running) { pos = target = scrollY; } }, { passive: true });
-    addEventListener('keydown', () => { running = false; pos = target = scrollY; });
-  }
-
   // ---------- Motion layer ----------
   if (!reduce) {
     // Headings: split into words that rise one after the other
