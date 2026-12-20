@@ -160,6 +160,41 @@
   const secIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); secIO.unobserve(e.target); } }), { threshold: .08 });
   document.querySelectorAll('main > section').forEach(s => secIO.observe(s));
 
+  // ---------- Fragments of my career (About) ----------
+  (() => {
+    const frag = document.querySelector('.frag'); if (!frag) return;
+    const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); start(e.target); }), { threshold: .35 });
+    frag.querySelectorAll('.f-term, .f-aw').forEach(el => io.observe(el));
+    function start(card) {
+      if (card.classList.contains('f-term')) {
+        const lines = [...card.querySelectorAll('.term-lines li')];
+        const run = () => {
+          lines.forEach(l => l.classList.remove('on', 'caret'));
+          lines.forEach((l, i) => setTimeout(() => { lines.forEach(x => x.classList.remove('caret')); l.classList.add('on', 'caret'); }, reduce ? 0 : i * 950));
+          if (!reduce) setTimeout(run, lines.length * 950 + 4500);
+        };
+        run();
+      } else {
+        const items = [...card.querySelectorAll('.aw-list li')]; let k = 0;
+        items.forEach((li, i) => setTimeout(() => li.classList.add('on'), reduce ? 0 : 300 + i * 260));
+        if (!reduce) setInterval(() => { items.forEach(li => li.style.color = ''); const li = items[k++ % items.length]; li.style.color = '#fff'; li.animate([{ transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' }); }, 2200);
+      }
+    }
+    // drawing pad
+    const cv = frag.querySelector('.sketch');
+    if (cv) {
+      const card = cv.closest('.fcard'), ctx = cv.getContext('2d');
+      const size = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 2.4; ctx.strokeStyle = '#E0293F'; };
+      size(); addEventListener('resize', size);
+      let last = null;
+      const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      cv.addEventListener('pointerdown', e => { last = pt(e); cv.setPointerCapture(e.pointerId); card.classList.add('drawn'); });
+      cv.addEventListener('pointermove', e => { if (!last) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; });
+      const up = () => { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      card.querySelector('.sk-clear').addEventListener('click', () => { ctx.clearRect(0, 0, cv.width, cv.height); card.classList.remove('drawn'); });
+    }
+  })();
+
   // ---------- Motion layer ----------
   if (!reduce) {
     // Headings: split into words that rise one after the other
