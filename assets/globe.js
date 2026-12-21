@@ -4,7 +4,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const data = JSON.parse(document.getElementById('globeData').textContent);
   const card = document.querySelector('.gcard'), ctx = cv.getContext('2d'), R2D = Math.PI / 180;
-  const ZOOM = 2.6;                         // how close the camera gets to the region
+  const ZOOM = 4.2;                         // how close the camera gets to the region
   let cx = 0, lon0 = -20, lat0 = 18, W = 0, H = 0, r0 = 0, z = 1, zt = 1;
   let target = null, drag = null, tourT = 0, idx = -1, touring = false, visible = false;
   const size = () => { const b = cv.getBoundingClientRect(), d = devicePixelRatio || 1; W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); r0 = Math.min(W, H) * .44; cx = cx || W / 2; };
