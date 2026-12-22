@@ -75,7 +75,7 @@
     } catch { error = 'network'; }
     clearTimeout(timer); busy = false; $('send').disabled = false; $('send').textContent = error ? 'Try again' : 'Submit sheet';
     if (error) { say('send', error === 'daily_limit' ? 'The guestbook is full for today. Please come back tomorrow.' : 'It did not send. Your sketch is still here.'); return; }
-    $('shot').src = png; $('gbBy').textContent = val('name'); $('gbNo').textContent = sheet;
+    $('shot').src = png; $('gbBy').textContent = val('name'); $('gbNo').textContent = sheet; $('gbSay').textContent = val('msg'); $('gbSay').hidden = !val('msg');
     $('gbDate').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     $('gbThanks').textContent = `Thank you, ${val('name').split(' ')[0]}.`;
     form.hidden = true; $('done').hidden = false; $('done').scrollIntoView({ block: 'start' }); $('gbThanks').focus({ preventScroll: true });
