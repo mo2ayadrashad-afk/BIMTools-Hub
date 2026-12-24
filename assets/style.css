@@ -844,3 +844,26 @@ main>section.drawn::before{transform:scaleX(1)}
 @media (min-width:900px){.gb-sheet{grid-template-columns:minmax(0,1fr) 350px}.gb-block,.gb-wait{border-top:0;border-left:2px solid var(--ink)}.gb-done{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
 @media (max-width:480px){.gb-tools{gap:6px}.gb-tools .gb-btn{padding:0 9px;font-size:14px}.gb-tools i{width:14px;margin-right:6px}}
 @media (prefers-reduced-motion:reduce){.gb-block,.gb-stamp{animation:none}}
+
+/* Status board (v1.00): light, transform and opacity only */
+.vb-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.vb-count{display:flex;align-items:baseline;gap:12px}
+.vb-count b{font-size:clamp(56px,7vw,96px);line-height:.9;letter-spacing:-.05em;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
+.vb-count span{color:var(--muted)}
+.vb-b{color:var(--red)}
+.vb-bar{height:6px;background:var(--sel);margin:28px 0 24px;overflow:hidden}
+.vb-bar i{display:block;height:100%;width:var(--w);background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ed) .2s}
+.vb-bar.in i{transform:none}
+.vb-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.vb-t{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 14px;background:var(--surface);font-size:14px;line-height:1.25;opacity:0;transform:translateY(10px);transition:opacity .45s var(--ed),transform .45s var(--ed),background .2s;transition-delay:calc(var(--i)*22ms),calc(var(--i)*22ms),0s}
+.vb-grid.in .vb-t{opacity:1;transform:none}
+.vb-t:hover,.vb-t:focus-visible{background:var(--red-soft)}
+.vb-t .ico{width:24px;height:24px;flex:none}
+.vb-t span{flex:1;min-width:0;overflow-wrap:anywhere}
+.vb-t svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .5s ease;transition-delay:calc(var(--i)*22ms + .35s)}
+.vb-grid.in .vb-t svg{stroke-dashoffset:0}
+.vb-t em{flex:none;font-style:normal;font-weight:600;font-size:13px;line-height:20px;width:20px;text-align:center;color:var(--ink);background:#E3D8C3}
+@media(max-width:1000px){.vb-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.vb-grid{grid-template-columns:repeat(2,1fr)}.vb-t{padding:10px;font-size:13px;gap:8px}}
+@media(prefers-reduced-motion:reduce){.vb-t,.vb-t svg,.vb-bar i{transition:none;opacity:1;transform:none;stroke-dashoffset:0}}
+.ico[src$="unit_areas_32.png"]{filter:hue-rotate(150deg)}

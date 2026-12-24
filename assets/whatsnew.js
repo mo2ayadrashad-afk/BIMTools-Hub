@@ -182,7 +182,7 @@
   // Opened from Revit: ?v=0.87.0 says which version is installed
   const got = (/^\d+(\.\d+){1,2}$/.exec(new URLSearchParams(location.search).get('v') || '') || [])[0], you = $('.wn-you'), latest = api[0].v;
   if (got) {
-    const c = cmp(got, latest), n = got.replace(/^(\d+\.\d+)\.0$/, '$1');
+    const c = cmp(got, latest), n = got.replace(/^([1-9]\d*)\.(\d+)(\.0)?$/, (m, a, b) => a + '.' + b.padStart(2, '0')).replace(/^(0\.\d+)\.0$/, '$1');
     you.textContent = c === 0 ? `You have v${n}, the latest version.` : c < 0 ? `You have v${n}. Version ${latest} is available to download.` : `You have v${n}, a test version. Its notes appear here when it is released.`;
     you.hidden = false;
   }
