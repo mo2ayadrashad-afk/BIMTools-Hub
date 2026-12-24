@@ -95,6 +95,8 @@
       function draw() { gs.forEach((g, i) => { const k = order.indexOf(i); g.classList.toggle('sel', k >= 0); g._t.textContent = k >= 0 ? pre + String(k + 1).padStart(2, '0') : '–'; }); f.out.textContent = order.length === 6 ? 'All 6 rooms numbered' : `${order.length} of 6 rooms numbered`; }
       choice(f.top, ['A-01', '1-01', 'GF-01'], i => { pre = ['A-', '1-', 'GF-'][i]; draw(); });
       action(f.top, 'Number the rest', () => { R.forEach((_, i) => order.includes(i) || order.push(i)); draw(); }); action(f.top, 'Reset', () => { order = []; draw(); }); draw();
+      // plays by itself until someone uses it
+      if (!reduce) { let wait = 0; const tm = setInterval(() => { if (!box.isConnected || !box.offsetParent) return; if (order.length < 6) { order.push([0, 1, 4, 2, 5, 3][order.length]); draw(); } else if (++wait > 3) { wait = 0; order = []; draw(); } }, 750); ['pointerdown', 'keydown'].forEach(n => box.addEventListener(n, () => clearInterval(tm), { once: true, capture: true })); }
     },
     areas(box) {
       const f = frame(box, 'Switch the area type and see what it counts.');
@@ -154,7 +156,7 @@
       cur = i;
       tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
       pans.forEach((p, k) => p.classList.toggle('on', k === i));
-      const d = $('.wn-demo:empty', pans[i]); if (d && demos[d.dataset.demo]) demos[d.dataset.demo](d);
+      const d = $('.wn-demo:empty', pans[i]); const mk = d && (demos[d.dataset.demo] || (window.toolDemos || {})[d.dataset.demo]); if (mk) mk(d);
       mine.add(i); tabs.forEach((t, k) => t.classList.toggle('seen', mine.has(k)));
       seen[v] = [...mine]; try { localStorage.setItem('bth-whatsnew', JSON.stringify(seen)); } catch (e) {}
       prog.textContent = mine.size >= tabs.length ? `All ${tabs.length} changes seen ✓` : `${mine.size} of ${tabs.length} seen`; prog.style.setProperty('--p', mine.size / tabs.length);
