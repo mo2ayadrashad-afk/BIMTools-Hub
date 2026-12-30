@@ -576,6 +576,16 @@ main>section.drawn::before{transform:scaleX(1)}
 @media (max-width:560px){.alinks.big a span{display:none}.alinks.big a{padding:15px 0}}
 @media (prefers-reduced-motion:reduce){.rv .alinks.big a{opacity:1;transform:none;transition:none}}
 
+/* Certifications (About) */
+.certs{padding:8px 0 84px}
+.cert-list{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--ink)}
+.cert-list li{display:grid;grid-template-columns:1fr 84px 76px;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.cert-n b{display:block;font-size:17px;line-height:1.35;font-weight:600}
+.cert-n span{font-size:14px;color:var(--muted)}
+.cert-list time{font-size:13px;color:var(--muted);white-space:nowrap}
+.cert-list a{justify-self:end;display:inline-block;padding:10px 0;font-size:14px;font-weight:600;color:var(--red);white-space:nowrap}
+@media (max-width:560px){.cert-list li{grid-template-columns:1fr auto;gap:2px 14px}.cert-n{grid-column:1/-1}}
+
 /* Fragments of my career (About) */
 .frag{background:#141010;color:#F4F2EC;padding:96px 0 110px}
 .frag .eyebrow{color:#E35A6B}
@@ -590,12 +600,12 @@ main>section.drawn::before{transform:scaleX(1)}
 /* timeline roll */
 .f-tl .fviz{-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
 .f-tl .fviz::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:1px;background:rgba(244,242,236,.14)}
-.tl-roll{list-style:none;margin:0;padding:0 18px 0 52px;animation:tlroll 36s linear infinite}
+.tl-roll{list-style:none;margin:0;padding:0 18px 0 52px;animation:tlroll 40s linear infinite}
 .f-tl:hover .tl-roll{animation-play-state:paused}
 @keyframes tlroll{to{transform:translateY(-50%)}}
 .tl-roll li{position:relative;margin:12px 0;padding:10px 12px;border:1px solid rgba(244,242,236,.1);background:#161212}
 .tl-roll li::before{content:"";position:absolute;left:-26px;top:16px;width:7px;height:7px;border-radius:50%;background:#141010;border:1px solid rgba(244,242,236,.5)}
-.tl-roll li:nth-child(9n+6)::before,.tl-roll li:nth-child(9n+7)::before,.tl-roll li:nth-child(9n+8)::before{background:var(--red);border-color:var(--red)}
+.tl-roll li:nth-child(10n+6)::before,.tl-roll li:nth-child(10n+7)::before,.tl-roll li:nth-child(10n+8)::before,.tl-roll li:nth-child(10n+9)::before{background:var(--red);border-color:var(--red)}
 .tl-roll time{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#E35A6B;letter-spacing:.08em}
 .tl-roll b{display:block;font-size:14px;font-weight:600;color:#F4F2EC;margin:2px 0}
 .tl-roll span{font-size:12.5px;color:rgba(244,242,236,.55)}
