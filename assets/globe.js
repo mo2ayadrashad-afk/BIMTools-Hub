@@ -1,7 +1,7 @@
-// About page map: a borderless map that tilts from plan into an axonometric. A red section plane passes, each country rises
+// About page map: a borderless map that tilts from plan into an axonometric. Each country rises, west to east,
 // as a slab, and every project becomes one tower floor (BIM floors are red). Picking a country explodes its tower by project type.
 // Plain canvas 2D, no library. Data comes from #globeData, written by globeSection() in build.mjs.
-// Timeline in ms: 0 outlines, 2100 tilt, 3300 to 5600 section plane, then floors, 7000 arcs, 10500 unattended tour.
+// Timeline in ms: 0 outlines, 2100 tilt, 3300 to 5600 countries rise, then floors, 7000 arcs, 10500 unattended tour.
 (() => {
 const cv=document.querySelector('.globe');if(!cv)return;const data=JSON.parse(document.getElementById('globeData').textContent);
   const D={rings:data.rings,works:Object.entries(data.works).flatMap(([k,l])=>l.map(w=>[w.t,k,w.c,w.y]))},Q=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -19,9 +19,9 @@ const C=data.places.map(({k,n,id,cap,pin})=>{const[lo,la,stem]=T[k]||[pin[0],pin
 // every other border and coast, cut into short pieces so the far ones can fade out: the map has no edge
 const other=[...D.rings.filter(r=>!data.places.some(p=>p.id==r[0])).map(r=>[...r[1],r[1][0]]),...data.lines].flatMap(l=>{const p=l.map(q=>[X(q[0]),Y(q[1])]),o=[];for(let i=0;i<p.length-1;i+=6){const s=p.slice(i,i+7),m=s[s.length>>1];o.push([s,m[0],m[1]])}return o});
 const km=(a,b)=>{const p=a.la*Q,q=b.la*Q,h=Math.sin((q-p)/2)**2+Math.cos(p)*Math.cos(q)*Math.sin((b.lo-a.lo)*Q/2)**2;return Math.round(12742*Math.asin(Math.sqrt(h))/10)*10};
-const S={x0:-19,x1:19,y0:-45,y1:45},SLAB=1.15,FL=.068,FP=.56,GAP=.95;
-const x=cv.getContext('2d');let open=null,cx=0,W=0,H=0,small=false,on=false,T0=0,focus=null,hover=null,auto=!still,step=0,stepAt=0,drag=null,uy=0,up=0,px=0,py=0,last=0;
-const fit=()=>{cx=0;const b=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;small=W<640;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)};fit();addEventListener('resize',fit);
+const S={x0:-19,x1:19},SLAB=1.15,FL=.068,FP=.56,GAP=.95;
+const x=cv.getContext('2d');let open=null,cx=0,W=0,H=0,small=false,on=false,T0=0,focus=null,hover=null,auto=!still,step=0,stepAt=0,drag=null,D2=1,R=1,uy=0,up=0,px=0,py=0,last=0;
+const fit=()=>{cx=0;const b=cv.getBoundingClientRect(),d=D2=Math.min(2,(R=devicePixelRatio)||1);W=b.width;H=b.height;small=W<640;cv.width=W*d;cv.height=H*d;};fit();addEventListener('resize',fit);
 // camera: target, yaw, pitch (90 = plan), pixels per unit at the target
 const cam={x:0,y:0,z:0,yaw:0,pit:90,s:20};let cy,sy,cp,sp;const DIST=62;
 const P=(a,b,z)=>{a-=cam.x;b-=cam.y;z-=cam.z;const r=a*cy-b*sy,f=a*sy+b*cy,d=f*cp-z*sp,k=cam.s*DIST/(DIST+d);return[cx+r*k,H/2-(f*sp+z*cp)*k,d,k]};
@@ -55,9 +55,9 @@ function labels(t){for(const c of C){const o=cl((t-c.t2-300)/500);if(!o||!c.top)
   const w=(s,yy,ft,cl)=>{x.font=ft;x.strokeText(s,b[0],yy);x.fillStyle=cl;x.fillText(s,b[0],yy)};if(big||f||!small)w(c.n,b[1]-5,`600 13px ${F}`,INK);w(num,b[1]-(big||f||!small?20:5),`800 ${ns}px ${F}`,RED)}
  x.globalAlpha=1;const c=focus;if(c&&c.e>.55&&c.mark){x.globalAlpha=cl((c.e-.55)/.35);const k=P(c.x,c.y,SLAB)[3],r=FP*1.35*k,ln=small?20:54;c.mark.forEach(([g,n,z],i)=>{const q=P(c.x,c.y,z),a=q[0]+r,b=a+ln;x.strokeStyle=g=='BIM'?RED:INK;x.lineWidth=1.1;line([a,q[1]],[b,q[1]]);x.beginPath();x.arc(a,q[1],2.6,0,7);x.fillStyle=x.strokeStyle;x.fill();x.textAlign='left';x.strokeStyle=HALO;x.lineWidth=5;x.font=`800 ${small?15:18}px ${F}`;x.strokeText(n,b+8,q[1]+6);x.fillStyle=g=='BIM'?RED:INK;x.fillText(n,b+8,q[1]+6);const w=x.measureText(n).width;x.font=`500 ${small?13:15}px ${F}`;x.strokeText(g,b+15+w,q[1]+5.5);x.fillText(g,b+15+w,q[1]+5.5)});x.globalAlpha=1}}
 
-const SCAN=[3300,5600];
-C.forEach(c=>{c.t1=mix(SCAN[0],SCAN[1],(c.x0-S.x0)/(S.x1-S.x0));c.t2=c.t1+1500;c.dur=600+c.c*17});
-function frame(n){requestAnimationFrame(frame);if(!on||!W)return;const t=still?1e6:n-T0,dt=Math.min(50,n-last);last=n;const ez=k=>still?1:1-Math.pow(1-k,dt/16.7);
+const RISE=[3300,5600];
+C.forEach(c=>{c.t1=mix(RISE[0],RISE[1],(c.x0-S.x0)/(S.x1-S.x0));c.t2=c.t1+1500;c.dur=600+c.c*17});
+function frame(n){requestAnimationFrame(frame);if(!on)return;if(R!=devicePixelRatio||cv.clientWidth!=Math.round(W)||cv.clientHeight!=Math.round(H))fit();if(!W)return;const t=still?1e6:n-T0,dt=Math.min(50,n-last);last=n;const ez=k=>still?1:1-Math.pow(1-k,dt/16.7);
  // unattended tour after the intro: Saudi Arabia, whole map, Egypt, whole map
  if(auto&&t>10500&&n>stepAt){const q=[C[0],null,C[1],null];pick(q[step%4],true);stepAt=n+(q[step%4]?6200:3800);step++}
  const tilt=io((t-2100)/2100),sway=still?0:Math.sin(n/5200)*4*tilt,base=Math.min(W/(small?37:34),H/(small?26:26)),c=focus;
@@ -67,8 +67,8 @@ function frame(n){requestAnimationFrame(frame);if(!on||!W)return;const t=still?1
  const pw=open&&panel&&innerWidth>760?panel.offsetWidth:0;cx=cx?cx+((W-pw)/2-cx)*ez(.09):W/2;
  cy=Math.cos(cam.yaw*Q);sy=Math.sin(cam.yaw*Q);cp=Math.cos(cam.pit*Q);sp=Math.sin(cam.pit*Q);
  C.forEach(q=>{q.h=SLAB*back((t-q.t1)/1000);q.a+=((c&&c!=q?.3:1)-q.a)*ez(.09);q.e+=((c==q?1:0)-q.e)*ez(.07);q.lift+=((hover==q&&!c&&t>7000?1:0)-q.lift)*ez(.16)});
- x.clearRect(0,0,W,H);x.direction='ltr';sheet(t);const flat=C.filter(q=>q.lift<.02),li=C.filter(q=>q.lift>=.02);walls(flat);flat.forEach(q=>top(q,t));li.forEach(q=>{walls([q]);top(q,t)});
- if(t>SCAN[0]-300&&t<SCAN[1]+500){const u=cl((t-SCAN[0])/(SCAN[1]-SCAN[0])),a=mix(S.x0,S.x1,u),al=Math.min(1,(t-SCAN[0]+300)/300,(SCAN[1]+500-t)/500),v=[P(a,S.y0-.8,0),P(a,S.y1+.8,0),P(a,S.y1+.8,5),P(a,S.y0-.8,5)];x.globalAlpha=al;x.beginPath();v.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle='rgba(224,41,63,.13)';x.fill();x.strokeStyle='#E0293F';x.lineWidth=2;x.stroke();x.globalAlpha=1}
+ // the browser can reset the canvas at any time (graphics card sleep), so scale and clear are set again on every frame
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.setTransform(D2,0,0,D2,0,0);x.globalAlpha=1;x.setLineDash([]);x.direction='ltr';sheet(t);const flat=C.filter(q=>q.lift<.02),li=C.filter(q=>q.lift>=.02);walls(flat);flat.forEach(q=>top(q,t));li.forEach(q=>{walls([q]);top(q,t)});
  arcs(t,n);[...C].sort((a,b)=>P(b.x,b.y,0)[2]-P(a.x,a.y,0)[2]).forEach(q=>tower(q,t));labels(t)}
 // ---- projects by country: the buttons and the map open the photo gallery ----
 const panel=document.querySelector('.gpanel'),chips=[...document.querySelectorAll('.gchips button')],esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
