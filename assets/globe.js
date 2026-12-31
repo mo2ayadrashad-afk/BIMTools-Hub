@@ -1,11 +1,11 @@
-// About page map: a drawing sheet that tilts from plan into an axonometric. A red section plane passes, each country rises
+// About page map: a borderless map that tilts from plan into an axonometric. A red section plane passes, each country rises
 // as a slab, and every project becomes one tower floor (BIM floors are red). Picking a country explodes its tower by project type.
 // Plain canvas 2D, no library. Data comes from #globeData, written by globeSection() in build.mjs.
-// Timeline in ms: 0 frame and outlines, 2100 tilt, 3300 to 5600 section plane, then floors, 7000 arcs, 10500 unattended tour.
+// Timeline in ms: 0 outlines, 2100 tilt, 3300 to 5600 section plane, then floors, 7000 arcs, 10500 unattended tour.
 (() => {
 const cv=document.querySelector('.globe');if(!cv)return;const data=JSON.parse(document.getElementById('globeData').textContent);
   const D={rings:data.rings,works:Object.entries(data.works).flatMap(([k,l])=>l.map(w=>[w.t,k,w.c,w.y]))},Q=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const F='Inter,"Segoe UI",sans-serif',INK='#0F0F0F',RED='#B0182D',PAPER='#FBFAF5';
+const F='Inter,"Segoe UI",sans-serif',INK='#0F0F0F',RED='#B0182D',PAPER='#FBFAF5',HALO='rgba(233,229,219,.94)';
 const X=lo=>(lo-43)*.9,Y=la=>la-26;
 const cl=t=>Math.max(0,Math.min(1,t)),out=t=>1-(1-cl(t))**3,io=t=>{t=cl(t);return t<.5?4*t*t*t:1-(-2*t+2)**3/2},back=t=>{t=cl(t);return 1+2.4*(t-1)**3+1.4*(t-1)**2};
 const G={'Residential interior':'Home interiors',Residential:'Homes','Residential compound':'Homes','Office interior':'Office interiors',Commercial:'Commercial',Medical:'Medical',Recreational:'Leisure',Hotel:'Hotels',BIM:'BIM','Graduation project':'Graduation'};
@@ -16,9 +16,10 @@ const C=data.places.map(({k,n,id,cap,pin})=>{const[lo,la,stem]=T[k]||[pin[0],pin
  const gr=Object.entries(m).sort((a,b)=>(a[0]=='BIM')-(b[0]=='BIM')||b[1]-a[1]),rings=D.rings.filter(r=>r[0]==id).map(r=>r[1].map(p=>[X(p[0]),Y(p[1])]));
  const xs=rings.flat().map(p=>p[0]),ys=rings.flat().map(p=>p[1]);
  return{k,n,lo:cap[0],la:cap[1],x:X(lo),y:Y(la),stem,gr,c:gr.reduce((a,g)=>a+g[1],0),rings,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys),lift:0,a:1,e:0,h:0}});
-const other=D.rings.filter(r=>!data.places.some(p=>p.id==r[0])).map(r=>r[1].map(p=>[X(p[0]),Y(p[1])]));
+// every other border and coast, cut into short pieces so the far ones can fade out: the map has no edge
+const other=[...D.rings.filter(r=>!data.places.some(p=>p.id==r[0])).map(r=>[...r[1],r[1][0]]),...data.lines].flatMap(l=>{const p=l.map(q=>[X(q[0]),Y(q[1])]),o=[];for(let i=0;i<p.length-1;i+=6){const s=p.slice(i,i+7),m=s[s.length>>1];o.push([s,m[0],m[1]])}return o});
 const km=(a,b)=>{const p=a.la*Q,q=b.la*Q,h=Math.sin((q-p)/2)**2+Math.cos(p)*Math.cos(q)*Math.sin((b.lo-a.lo)*Q/2)**2;return Math.round(12742*Math.asin(Math.sqrt(h))/10)*10};
-const S={x0:-19,x1:19,y0:-13,y1:14},SLAB=1.15,FL=.068,FP=.56,GAP=.95;
+const S={x0:-19,x1:19,y0:-45,y1:45},SLAB=1.15,FL=.068,FP=.56,GAP=.95;
 const x=cv.getContext('2d');let open=null,cx=0,W=0,H=0,small=false,on=false,T0=0,focus=null,hover=null,auto=!still,step=0,stepAt=0,drag=null,uy=0,up=0,px=0,py=0,last=0;
 const fit=()=>{cx=0;const b=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;small=W<640;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)};fit();addEventListener('resize',fit);
 // camera: target, yaw, pitch (90 = plan), pixels per unit at the target
@@ -26,17 +27,10 @@ const cam={x:0,y:0,z:0,yaw:0,pit:90,s:20};let cy,sy,cp,sp;const DIST=62;
 const P=(a,b,z)=>{a-=cam.x;b-=cam.y;z-=cam.z;const r=a*cy-b*sy,f=a*sy+b*cy,d=f*cp-z*sp,k=cam.s*DIST/(DIST+d);return[cx+r*k,H/2-(f*sp+z*cp)*k,d,k]};
 const poly=(pts,z)=>{x.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1],z);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath()};
 const line=(a,b)=>{x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()};
-// text lying on a horizontal plane
-const lay=(t,a,b,z,size,al='left',w=600)=>{const o=P(a,b,z),u=P(a+1,b,z),v=P(a,b-1,z);x.save();x.transform((u[0]-o[0])/20,(u[1]-o[1])/20,(v[0]-o[0])/20,(v[1]-o[1])/20,o[0],o[1]);x.font=`${w} ${size*20}px ${F}`;x.textAlign=al;x.fillText(t,0,0);x.restore()};
 const mix=(a,b,t)=>a+(b-a)*t;
 const height=(c,e)=>c.c*FL+(c.gr.length-1)*GAP*e;
 
-function sheet(t){const v=[[S.x0,S.y0],[S.x1,S.y0],[S.x1,S.y1],[S.x0,S.y1]],q=1-sp;
- x.save();x.shadowColor='rgba(60,45,35,.34)';x.shadowBlur=46;x.shadowOffsetY=14+60*q;poly(v,-.25);x.fillStyle='#CFC8B9';x.fill();x.restore();poly(v,0);x.fillStyle=PAPER;x.fill();
- const fr=[[S.x0+.4,S.y0+.4],[S.x1-.4,S.y0+.4],[S.x1-.4,S.y1-.4],[S.x0+.4,S.y1-.4]],g=out(t/1300),L=W*3;if(g<1)x.setLineDash([L*g,L]);
- poly(fr,0);x.strokeStyle='rgba(15,15,15,.75)';x.lineWidth=1.3;x.stroke();x.setLineDash([]);
- x.save();poly(fr,0);x.clip();x.strokeStyle='rgba(15,15,15,.27)';x.lineWidth=.9;x.globalAlpha=out((t-500)/900);other.forEach(r=>{poly(r,0);x.stroke()});x.restore();
- x.save();x.globalAlpha=out((t-900)/700);const a=S.x1-11.4,b=S.y0+.4;poly([[a,b],[S.x1-.4,b],[S.x1-.4,b+3.7],[a,b+3.7]],0);x.fillStyle=PAPER;x.fill();x.strokeStyle=INK;x.lineWidth=1.3;x.stroke();line(P(a,b+1.45,0),P(S.x1-.4,b+1.45,0));x.fillStyle=INK;lay(`${D.works.length} PROJECTS`,a+.5,b+2.1,0,1.15,'left',800);x.fillStyle='#6E6159';lay(`1 floor = 1 project   Rev. ${data.year}`,a+.5,b+.5,0,.64,'left',500);x.restore()}
+function sheet(t){const g=out((t-300)/1300);if(!g)return;x.strokeStyle=INK;x.lineWidth=.9;for(const[p,mx,my]of other){const o=.27*g*cl((95-Math.hypot(mx-cam.x,my-cam.y))/45);if(o<.01)continue;x.globalAlpha=o;x.beginPath();let pen=0;for(const v of p){const q=P(v[0],v[1],0);if(q[2]<12-DIST){pen=0;continue}pen?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);pen=1}x.stroke()}x.globalAlpha=1}
 
 function hatch(c,z){x.save();x.beginPath();c.rings.forEach(r=>r.forEach((p,i)=>{const q=P(p[0],p[1],z);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}));x.clip();x.beginPath();const h=c.y1-c.y0,st=c.x1-c.x0>8?.62:.34;for(let a=c.x0-h;a<c.x1;a+=st){const p=P(a,c.y0,z),q=P(a+h,c.y1,z);x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1])}x.strokeStyle='rgba(176,24,45,.36)';x.lineWidth=1;x.stroke();x.restore()}
 function walls(cs){const w=[];for(const c of cs){if(c.h<.01)continue;for(const r of c.rings)for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];w.push([c,a,b,P((a[0]+b[0])/2,(a[1]+b[1])/2,0)[2]])}}w.sort((a,b)=>b[3]-a[3]);
@@ -57,18 +51,18 @@ function arcs(t,n){const A=C[0];C.slice(1).forEach((c,i)=>{const f=io((t-7000-i*
  if(f>=1&&!still)for(let k=0;k<2;k++){const u=(n/2600+i*.21+k*.5)%1,q=pt(u);x.beginPath();x.arc(q[0],q[1],3.4,0,7);x.fillStyle=RED;x.fill()}
  if(f>.9&&!small&&(c.k=='Egypt'||c.k=='Iraq'||c.k=='UAE')){const q=pt(c.k=='Iraq'?.6:c.k=='UAE'?.56:.5),s=km(A,c).toLocaleString('en')+' km';x.font=`700 13px ${F}`;const w=x.measureText(s).width;x.fillStyle=PAPER;x.fillRect(q[0]-w/2-7,q[1]-11,w+14,22);x.strokeStyle=RED;x.lineWidth=1.2;x.strokeRect(q[0]-w/2-7,q[1]-11,w+14,22);x.fillStyle=RED;x.textAlign='center';x.fillText(s,q[0],q[1]+4.5)}x.globalAlpha=1})}
 
-function labels(t){for(const c of C){const o=cl((t-c.t2-300)/500);if(!o||!c.top)continue;const big=c.c>50,z=c.top+(c.e>.05?.5:c.stem*(small?.8:1)),a=P(c.x,c.y,c.top),b=P(c.x,c.y,z);x.globalAlpha=o*(focus&&focus!=c?.0:1);if(!x.globalAlpha)continue;x.strokeStyle=INK;x.lineWidth=1.1;line(a,b);const num=Math.round(c.c*out((t-c.t2)/c.dur));x.textAlign='center';x.lineJoin='round';const f=focus==c,ns=big||f?(small?23:30):(small?14:17);x.strokeStyle='rgba(251,250,245,.92)';x.lineWidth=5;
+function labels(t){for(const c of C){const o=cl((t-c.t2-300)/500);if(!o||!c.top)continue;const big=c.c>50,z=c.top+(c.e>.05?.5:c.stem*(small?.8:1)),a=P(c.x,c.y,c.top),b=P(c.x,c.y,z);x.globalAlpha=o*(focus&&focus!=c?.0:1);if(!x.globalAlpha)continue;x.strokeStyle=INK;x.lineWidth=1.1;line(a,b);const num=Math.round(c.c*out((t-c.t2)/c.dur));x.textAlign='center';x.lineJoin='round';const f=focus==c,ns=big||f?(small?23:30):(small?14:17);x.strokeStyle=HALO;x.lineWidth=5;
   const w=(s,yy,ft,cl)=>{x.font=ft;x.strokeText(s,b[0],yy);x.fillStyle=cl;x.fillText(s,b[0],yy)};if(big||f||!small)w(c.n,b[1]-5,`600 13px ${F}`,INK);w(num,b[1]-(big||f||!small?20:5),`800 ${ns}px ${F}`,RED)}
- x.globalAlpha=1;const c=focus;if(c&&c.e>.55&&c.mark){x.globalAlpha=cl((c.e-.55)/.35);const k=P(c.x,c.y,SLAB)[3],r=FP*1.35*k,ln=small?20:54;c.mark.forEach(([g,n,z],i)=>{const q=P(c.x,c.y,z),a=q[0]+r,b=a+ln;x.strokeStyle=g=='BIM'?RED:INK;x.lineWidth=1.1;line([a,q[1]],[b,q[1]]);x.beginPath();x.arc(a,q[1],2.6,0,7);x.fillStyle=x.strokeStyle;x.fill();x.textAlign='left';x.strokeStyle='rgba(251,250,245,.92)';x.lineWidth=5;x.font=`800 ${small?15:18}px ${F}`;x.strokeText(n,b+8,q[1]+6);x.fillStyle=g=='BIM'?RED:INK;x.fillText(n,b+8,q[1]+6);const w=x.measureText(n).width;x.font=`500 ${small?13:15}px ${F}`;x.strokeText(g,b+15+w,q[1]+5.5);x.fillText(g,b+15+w,q[1]+5.5)});x.globalAlpha=1}}
+ x.globalAlpha=1;const c=focus;if(c&&c.e>.55&&c.mark){x.globalAlpha=cl((c.e-.55)/.35);const k=P(c.x,c.y,SLAB)[3],r=FP*1.35*k,ln=small?20:54;c.mark.forEach(([g,n,z],i)=>{const q=P(c.x,c.y,z),a=q[0]+r,b=a+ln;x.strokeStyle=g=='BIM'?RED:INK;x.lineWidth=1.1;line([a,q[1]],[b,q[1]]);x.beginPath();x.arc(a,q[1],2.6,0,7);x.fillStyle=x.strokeStyle;x.fill();x.textAlign='left';x.strokeStyle=HALO;x.lineWidth=5;x.font=`800 ${small?15:18}px ${F}`;x.strokeText(n,b+8,q[1]+6);x.fillStyle=g=='BIM'?RED:INK;x.fillText(n,b+8,q[1]+6);const w=x.measureText(n).width;x.font=`500 ${small?13:15}px ${F}`;x.strokeText(g,b+15+w,q[1]+5.5);x.fillText(g,b+15+w,q[1]+5.5)});x.globalAlpha=1}}
 
 const SCAN=[3300,5600];
 C.forEach(c=>{c.t1=mix(SCAN[0],SCAN[1],(c.x0-S.x0)/(S.x1-S.x0));c.t2=c.t1+1500;c.dur=600+c.c*17});
 function frame(n){requestAnimationFrame(frame);if(!on||!W)return;const t=still?1e6:n-T0,dt=Math.min(50,n-last);last=n;const ez=k=>still?1:1-Math.pow(1-k,dt/16.7);
  // unattended tour after the intro: Saudi Arabia, whole map, Egypt, whole map
  if(auto&&t>10500&&n>stepAt){const q=[C[0],null,C[1],null];pick(q[step%4],true);stepAt=n+(q[step%4]?6200:3800);step++}
- const tilt=io((t-2100)/2100),sway=still?0:Math.sin(n/5200)*4*tilt,base=Math.min(W/(small?33:36),H/(small?26:29)),c=focus;
+ const tilt=io((t-2100)/2100),sway=still?0:Math.sin(n/5200)*4*tilt,base=Math.min(W/(small?37:34),H/(small?26:26)),c=focus;
  const total=c?height(c,1):0,fs=c?Math.min(small?34:46,H*.6/(total*.86+2.4)):0;
- const to=c?{x:c.x,y:c.y,z:SLAB+total*.5+.4,s:fs,pit:24,yaw:32}:{x:mix(0,small?-.6:.4,tilt),y:mix(.5,small?-1.2:-2.3,tilt),z:1.6*tilt,s:base*mix(small?.86:.93,1,tilt),pit:mix(90,42,tilt),yaw:30*tilt};
+ const to=c?{x:c.x,y:c.y,z:SLAB+total*.5+.4,s:fs,pit:24,yaw:32}:{x:mix(0,small?-1.4:.4,tilt),y:mix(.5,small?-1.2:-.6,tilt),z:1.6*tilt,s:base*mix(small?.86:.93,1,tilt),pit:mix(90,42,tilt),yaw:30*tilt};
  to.yaw+=sway+uy+px*5*tilt;to.pit=Math.max(14,Math.min(90,to.pit+up+py*3*tilt));const fr=t<4300&&!c?1:ez(.06);for(const k in to)cam[k]+=(to[k]-cam[k])*(still?1:fr);
  const pw=open&&panel&&innerWidth>760?panel.offsetWidth:0;cx=cx?cx+((W-pw)/2-cx)*ez(.09):W/2;
  cy=Math.cos(cam.yaw*Q);sy=Math.sin(cam.yaw*Q);cp=Math.cos(cam.pit*Q);sp=Math.sin(cam.pit*Q);

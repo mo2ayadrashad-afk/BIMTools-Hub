@@ -727,7 +727,7 @@ main>section.drawn::before{transform:scaleX(1)}
 .mlist span{font-size:14px;color:var(--muted)}
 /* C */
 .mapC{position:relative;height:min(70vh,620px)}
-.globe{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.globe{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
 .mhint{text-align:center;margin:16px 0 0;font-size:15px;color:var(--muted)}
 .greplay{margin-left:6px;padding:10px 4px;border:0;background:none;font:inherit;font-weight:600;color:var(--red);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .greplay:focus-visible{outline:2px solid var(--red);outline-offset:2px}
